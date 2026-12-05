@@ -168,6 +168,62 @@ class TestLint(Base):
         self.assertIn("C2", rules(cab.lint(self.ws), "warn"))
 
 
+class TestWorkspaceVerdictScript(Base):
+    """The workspace's own _tools/verdict.py must write exactly what cab and the gate read."""
+
+    def run_verdict(self, *args):
+        return subprocess.run([sys.executable, "-I", "_tools/verdict.py", *args], cwd=self.ws,
+                              capture_output=True, text=True)
+
+    def test_every_scaffold_ships_it(self):
+        for form in cab.FORMS:
+            dest = self.tmp / f"v-{form}"
+            cab.scaffold(form, dest, form, [], False)
+            self.assertTrue((dest / "_tools" / "verdict.py").is_file(), form)
+
+    def test_hash_and_pass_agree_with_cab(self):
+        (self.s1 / "output" / "brief.md").write_bytes(b"# brief\r\nwith windows endings\r\n")
+        (self.s1 / "output" / "sub").mkdir()
+        (self.s1 / "output" / "sub" / "data.csv").write_text("a,b\n")
+        p = self.run_verdict("stages/01_research", "pass", "--by", "Dana")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        v = cab.verdict(self.s1)
+        self.assertTrue(v["pinned"])
+        self.assertTrue(cab.passed(v), v)
+        self.assertEqual(gate(self.write_payload(self.s2 / "output" / "draft.md")), {})
+
+    def test_fail_and_missing_by(self):
+        (self.s1 / "output" / "brief.md").write_text("# brief\n")
+        self.assertNotEqual(self.run_verdict("stages/01_research", "fail", "--by", "x").returncode, 0)
+        self.assertNotEqual(self.run_verdict("stages/01_research", "pass").returncode, 0)
+        self.assertEqual(self.run_verdict("stages/01_research", "fail", "--why", "thin", "--by", "x").returncode, 0)
+        self.assertEqual(cab.verdict(self.s1)["why"], "thin")
+
+
+class TestAdopt(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp()) / "messy"
+        self.root.mkdir()
+        (self.root / "CLAUDE.md").write_text("# my own notes\n")
+        (self.root / "notes.md").write_text("# notes\n")
+
+    def test_adds_what_is_missing_and_touches_nothing_else(self):
+        written = quiet(cab.adopt, self.root, "pipeline", "Newsletter")
+        names = {p.relative_to(self.root).as_posix() for p in written}
+        self.assertIn("_meta/workspace.md", names)
+        self.assertIn("_tools/verdict.py", names)
+        self.assertIn("_tools/LICENSE-ICM", names)
+        self.assertNotIn("CLAUDE.md", names)
+        self.assertEqual((self.root / "CLAUDE.md").read_text(), "# my own notes\n")
+        self.assertEqual(cab.load_meta(self.root)["form"], "pipeline")
+        # a second run adds nothing
+        self.assertEqual(cab.adopt(self.root, "pipeline", "Newsletter"), [])
+
+    def test_unknown_form_refused(self):
+        with self.assertRaises(SystemExit):
+            cab.adopt(self.root, "spreadsheet", "x")
+
+
 class TestVerdictAndStatus(Base):
     def test_status_walks_the_sequence(self):
         st = cab.status(self.ws)
@@ -260,7 +316,8 @@ class TestPackaging(unittest.TestCase):
         for skill in (REPO / "skills").glob("*/SKILL.md"):
             text = skill.read_text()
             self.assertTrue(text.startswith("---\ndescription:"), skill)
-            target = text.split("${CLAUDE_PLUGIN_ROOT}/", 1)[1].split("`", 1)[0]
+            target = text.split("${CLAUDE_PLUGIN_ROOT}/workflows/", 1)[1].split("`", 1)[0]
+            target = "workflows/" + target
             self.assertTrue((REPO / target).is_file(), f"{skill}: {target}")
 
     def test_hooks_json_points_at_the_gate(self):

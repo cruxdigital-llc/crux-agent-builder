@@ -11,7 +11,8 @@ It reads workspace frontmatter with its own small subset: `key: value`, inline l
 
 | Command | Does |
 |---|---|
-| `new <form> <path> [--name N] [--stages a,b,c] [--from-sources]` | Scaffold a workspace of one form into an empty folder: entry file, contracts, `_meta/workspace.md`, `_meta/decisions.md`, and the workspace's own `_tools/links.py` and `index.py`. Leaves `{placeholders}` for the build workflow to fill. |
+| `new <form> <path> [--name N] [--stages a,b,c] [--from-sources]` | Scaffold a workspace of one form into an empty folder: entry file, contracts, `_meta/workspace.md`, `_meta/decisions.md`, and the workspace's own `_tools/` (`links.py`, `index.py`, `verdict.py`, and the ICM license notice). Leaves `{placeholders}` for the build workflow to fill. |
+| `adopt <form> <path> [--name N]` | Give an existing folder what a workspace needs (`_meta/workspace.md`, `_meta/decisions.md`, a `CLAUDE.md` pointer, `_tools/`) without touching anything already there. The restructure workflow runs it after the moves. |
 | `lint [WORKSPACE] [--json]` | Check ICM's ten invariants and Crux's four rules. Exits 1 on any error. A rule broken on purpose (`Breaks invariant <n>: <why>` in the nearest `CONTEXT.md` or `AGENTS.md`) is reported as allowed. |
 | `status [PATH ...] [--json]` | Per stage: empty, awaiting check, pass, fail with why, or stale. Per shelf: records counted by status. Then the next action. A path that isn't a workspace is searched for every `_meta/workspace.md` below it. |
 | `verdict <STAGE> pass\|fail [--why T] [--by WHO]` | Write `output/check.md`: the verdict, a `checked:` hash of the output, who checked, and the date. A fail needs `--why`. |

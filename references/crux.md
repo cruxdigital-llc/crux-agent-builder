@@ -26,7 +26,8 @@ had no material for it, the open item is named in the hand-over, not left in the
 
 ## C4. Every check leaves its verdict on disk, a person's included
 
-ICM lets a person's check leave no file. Crux records it anyway: `output/check.md`, first line
+ICM lets a person's check leave no file. Crux records it anyway, with the workspace's own
+`_tools/verdict.py`: `output/check.md`, first line
 `pass` or `fail: <why>`, with who checked and when. A `checked: <hash>` line pins the
 verdict to the output it saw, so an edit after the check shows as stale and closes the gate
 again. Without a verdict on disk, status is a guess and the gate has nothing to read.

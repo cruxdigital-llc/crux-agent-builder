@@ -8,6 +8,8 @@ the step that names them.
 
 `cab` below means `python3 "${CLAUDE_PLUGIN_ROOT}/bin/cab.py"` (`python` where that is the name).
 
+Never write inside `${CLAUDE_PLUGIN_ROOT}`: it is the installed plugin, shared by every project. Read from it; write only in the workspace.
+
 ## 1. Decide whether this should be a workspace at all
 
 Ask what the work is and how often it has run. Then place it on the ladder:
@@ -64,8 +66,10 @@ every `{placeholder}` the scaffold left:
 - Root `CONTEXT.md`: the flow in one screen.
 - One `CONTEXT.md` per working folder: Inputs as exact backticked paths split working and
   reference, a `Do NOT load:` line, short numbered Process, Outputs, and exactly one Check.
-- Every Check says who or what checks and records the verdict in `output/check.md`, first line
-  `pass` or `fail: <why>`. A person's check records it too (Crux rule C4).
+- Every Check says who or what checks and records the verdict with the workspace's own
+  `python _tools/verdict.py <stage> pass|fail [--why ...] --by <who>`, which writes
+  `output/check.md`. A person's check records it too (Crux rule C4). Don't write another
+  verdict script: `cab new` already put this one in `_tools/`.
 - Reference material goes in `_shared/` or the stage's `references/`, written from what the
   person gave you, never invented. Where you lack it, leave a stub and list it as an open item.
 - `_meta/decisions.md`: one row per choice that shaped the workspace.

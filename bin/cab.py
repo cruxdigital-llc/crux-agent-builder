@@ -2,6 +2,7 @@
 """cab: the Crux Agent Builder command line. Standard library only, Python 3.9+ (macOS's own python3 is 3.9).
 
     cab new <form> <path> [--name NAME] [--stages a,b,c] [--from-sources]
+    cab adopt <form> <path> [--name NAME]
     cab lint [WORKSPACE] [--json]
     cab status [PATH ...] [--json]
     cab verdict <STAGE_DIR> pass|fail [--why TEXT] [--by WHO]
@@ -682,10 +683,7 @@ def scaffold(form: str, dest: Path, name: str, stages: list[str], from_sources: 
     w("CLAUDE.md", "@AGENTS.md\n")
     w("_meta/decisions.md", DECISIONS.replace("{date}", today).replace("{form}", form)
       .replace("{why}", "{the repeating unit, in the owner's words}"))
-    (dest / "_tools").mkdir(parents=True, exist_ok=True)
-    for tool in ("links.py", "index.py", "LICENSE-ICM"):  # MIT: the notice goes with every copy
-        shutil.copy2(TEMPLATES / "_tools" / tool, dest / "_tools" / tool)
-        written.append(dest / "_tools" / tool)
+    written += copy_tools(dest)
 
     if form == "pipeline":
         stage_names = [f"{i:02d}_{_slug(s)}" for i, s in enumerate(stages or ["research", "draft", "review"], 1)]
@@ -822,6 +820,42 @@ Do NOT load: other records.
     return written
 
 
+WORKSPACE_TOOLS = ("links.py", "index.py", "verdict.py", "LICENSE-ICM")  # MIT: the notice goes with every copy
+
+
+def copy_tools(dest: Path, overwrite: bool = True) -> list[Path]:
+    (dest / "_tools").mkdir(parents=True, exist_ok=True)
+    out = []
+    for tool in WORKSPACE_TOOLS:
+        target = dest / "_tools" / tool
+        if overwrite or not target.exists():
+            shutil.copy2(TEMPLATES / "_tools" / tool, target)
+            out.append(target)
+    return out
+
+
+def adopt(root: Path, form: str, name: str) -> list[Path]:
+    """Give an existing folder what a workspace needs, without touching anything already there."""
+    if form not in FORMS and form != "custom":
+        raise SystemExit(f"unknown form {form!r}; one of {', '.join(FORMS)} or custom")
+    if not root.is_dir():
+        raise SystemExit(f"{root} is not a folder")
+    written: list[Path] = []
+    today = _dt.date.today().isoformat()
+    if not (root / MARKER).exists():
+        _write(root / MARKER, _marker(name, form))
+        written.append(root / MARKER)
+    if not (root / "_meta" / "decisions.md").exists():
+        _write(root / "_meta" / "decisions.md", DECISIONS.replace("{date}", today).replace("{form}", form)
+               .replace("{why}", "{the repeating unit, in the owner's words}"))
+        written.append(root / "_meta" / "decisions.md")
+    if not (root / "CLAUDE.md").exists():
+        _write(root / "CLAUDE.md", "@AGENTS.md\n")
+        written.append(root / "CLAUDE.md")
+    written += copy_tools(root, overwrite=False)
+    return written
+
+
 def render_index_new(folder: Path) -> str:
     folder.mkdir(parents=True, exist_ok=True)
     return render_index(folder)
@@ -896,6 +930,17 @@ def cmd_verdict(a) -> int:
     return 0
 
 
+def cmd_adopt(a) -> int:
+    root = Path(a.path).resolve()
+    written = adopt(root, a.form, a.name or root.name)
+    for f in written:
+        print(f"added {f.relative_to(root).as_posix()}")
+    if not written:
+        print("nothing to add: the folder already has the marker, decision log, pointer and tools")
+    print("existing files were not touched; next: AGENTS.md and a contract per working folder, then lint")
+    return 0
+
+
 def cmd_stamp(a) -> int:
     shelf = Path(a.shelf).resolve()
     root = find_marked_root(shelf)
@@ -964,6 +1009,11 @@ def main(argv=None) -> int:
     li.add_argument("workspace", nargs="?")
     li.add_argument("--json", action="store_true")
     li.set_defaults(fn=cmd_lint)
+    ad = sub.add_parser("adopt", help="add the marker, decision log, CLAUDE.md pointer and _tools/ to an existing folder")
+    ad.add_argument("form", choices=FORMS + ("custom",))
+    ad.add_argument("path")
+    ad.add_argument("--name")
+    ad.set_defaults(fn=cmd_adopt)
     st = sub.add_parser("status", help="state of one workspace, or every workspace under a folder, from disk")
     st.add_argument("paths", nargs="*")
     st.add_argument("--json", action="store_true")

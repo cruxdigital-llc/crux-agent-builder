@@ -65,7 +65,7 @@ weekly-status/
 │   └── 03_review/
 ├── _shared/                   # stable reference: voice, rules, schemas
 ├── _templates/                # new work starts as a copy
-├── _tools/                    # links.py, index.py: the workspace's own scripts
+├── _tools/                    # links.py, index.py, verdict.py: the workspace's own scripts
 ├── _meta/
 │   ├── workspace.md           # form, token budget, shelves
 │   └── decisions.md           # why it is shaped this way
