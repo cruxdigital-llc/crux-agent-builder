@@ -6,6 +6,8 @@ anything or breaking anything that points at it. Read
 
 `cab` below means `python3 "${CLAUDE_PLUGIN_ROOT}/bin/cab.py"`.
 
+Never write inside `${CLAUDE_PLUGIN_ROOT}`: it is the installed plugin, shared by every project. Read from it; write only in the workspace.
+
 ## 0. Make it reversible
 
 The folder must be in git with a clean working tree (`git status`). If it is not tracked, or has
@@ -44,11 +46,12 @@ overwrites on macOS and Windows). Do not move anything until the person approves
 
 ## 6. Migrate
 
-`git mv` each file to its new home. Add `_meta/workspace.md` (copy the shape `cab new` writes:
-`name`, `form`, `token-budget`, and `shelves` if any), `AGENTS.md`, `CLAUDE.md` holding
-`@AGENTS.md`, and a contract per working folder, as in the build workflow's step 5. Copy
-`links.py`, `index.py` and `LICENSE-ICM` (their license notice, which must go with them) from
-`${CLAUDE_PLUGIN_ROOT}/templates/_tools/` into `_tools/`.
+`git mv` each file to its new home. Then run `cab adopt <form> <path> --name "<name>"`: it adds
+`_meta/workspace.md`, `_meta/decisions.md`, a `CLAUDE.md` pointer and the workspace's own
+`_tools/` (`links.py`, `index.py`, `verdict.py` and the license notice that must go with them),
+and touches nothing that already exists. Add `shelves:` to `_meta/workspace.md` by hand if the
+form has any. Then write `AGENTS.md` and a contract per working folder, as in the build
+workflow's step 5.
 Dedupe toward one home per fact, leaving a link where a copy was.
 
 ## 7. Lint and walk
