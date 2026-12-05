@@ -1,7 +1,8 @@
 name: self-test
 
 # Scaffolds every form, lints it, and drives the stage gate. Runs on the
-# floor (3.9, macOS's own python3) and a current Python.
+# floor (3.9, macOS's own python3) and a current Python. 3.9 runs in the
+# official image: current Ubuntu runners no longer provide it.
 
 on:
   push:
@@ -14,11 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.9", "3.12"]
+        image: ["python:3.9-slim", "python:3.12-slim"]
+    container: ${{ matrix.image }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
       - name: Run the test suite
         run: python tests/run_tests.py
