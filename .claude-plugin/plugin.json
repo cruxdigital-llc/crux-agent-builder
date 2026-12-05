@@ -1,0 +1,8 @@
+{
+  "name": "crux-agent-builder",
+  "version": "0.1.0",
+  "description": "Crux Agent Builder: build agent workspaces where the folder structure does the orchestration (ICM), with lint, status and a stage gate",
+  "author": {
+    "name": "The Crux Digital Team"
+  }
+}

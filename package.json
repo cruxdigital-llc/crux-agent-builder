@@ -1,0 +1,15 @@
+{
+  "name": "crux-agent-builder",
+  "version": "0.1.0",
+  "description": "Crux Agent Builder: build, lint and gate ICM agent workspaces. Packaged so harnesses can depend on it from git.",
+  "private": true,
+  "files": [
+    "bin/",
+    "hooks/",
+    "skills/",
+    "workflows/",
+    "references/",
+    "templates/",
+    "README.md"
+  ]
+}
