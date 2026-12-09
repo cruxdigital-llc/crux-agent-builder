@@ -2,6 +2,8 @@
 
 One job: {the single thing this stage does}.
 
+Model: {small|medium|large} - {what in the work sets this tier}
+
 ## Inputs
 - Working (this run): `../{prev-stage-folder}/output/{file}` (the previous folder's real name; renumbering the pipeline means editing this path)
 - Reference (every run): `../../_shared/{rules-file}.md`

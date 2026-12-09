@@ -28,3 +28,5 @@ Changes so far:
 | File | Change |
 |---|---|
 | `templates/_tools/index.py`, `viz.py` | Write files with `open(..., newline=)` so they run on Python 3.9 |
+| `core.md`, `templates/icm/stage-CONTEXT.md` | Contracts carry a `Model: <tier> - <why>` line (Crux rule C5) |
+| `templates/icm/entry.md` | A "Which model runs a stage" section routing the running agent to each stage's tier |
