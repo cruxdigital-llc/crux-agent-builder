@@ -199,6 +199,11 @@ class TestModelTiers(Base):
         self.set_model(self.s1, "Model: claude-opus-5-5 - needs judgment")
         self.assertTrue(self.c5("error"))
 
+    def test_template_why_left_in_is_flagged(self):
+        self.set_model(self.s1, "Model: small - {what in the work sets this tier}")
+        self.assertIn("C3", rules(cab.lint(self.ws), "warn"))
+        self.assertEqual(self.c5("error"), [])
+
     def test_tier_without_why_warns(self):
         self.set_model(self.s1, "Model: large")
         self.assertTrue(self.c5("warn"))
@@ -222,6 +227,8 @@ class TestReadme(Base):
             text = (dest / "README.md").read_text()
             self.assertTrue(text.startswith("# Thing\n"), form)
             self.assertIn("(AGENTS.md)", text)
+            self.assertTrue(any(i["rule"] == "C3" and i["where"].endswith("README.md")
+                                for i in cab.lint(dest).items), form)
 
     def test_adopt_keeps_an_existing_readme(self):
         folder = self.tmp / "old"

@@ -2,7 +2,7 @@
 
 One job: {the single thing this stage does}.
 
-Model: {small|medium|large} - {what in the work sets the tier: a fixed schema and a script check can run small; judgment the next stages build on needs large}
+Model: {small|medium|large} - {what in the work sets this tier}
 
 ## Inputs
 - Working (this run): `../{prev-stage-folder}/output/{file}` (the previous folder's real name; renumbering the pipeline means editing this path)

@@ -1,6 +1,6 @@
 # {Workspace name}
 
-{One sentence for a person: what this agent does, for whom, and what leaves it.}
+{One sentence: what this agent does and what leaves it.}
 
 This folder is an agent. There is nothing to install or deploy: the folders and markdown
 files are the program, and any coding agent that can read files runs it.
@@ -19,6 +19,6 @@ takes it from there. The scripts in `_tools/` need Python 3.9 or later and nothi
 ## Finding your way
 
 [AGENTS.md](AGENTS.md) is the map; every folder's `CONTEXT.md` states that folder's one job.
-`_meta/workspace.md` holds the settings (including which model each step runs on) and
+`_meta/workspace.md` holds the settings (including, if set, which model each tier runs on) and
 `_meta/decisions.md` says why the workspace is shaped the way it is. To change how it
 works, edit those files and the reference material they point at, not past outputs.

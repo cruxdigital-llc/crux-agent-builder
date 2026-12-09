@@ -27,5 +27,6 @@ Nothing moves to the next stage until the last one's check passes.
 
 ## Which model runs a stage
 
-Each stage's `CONTEXT.md` names a tier on its `Model:` line; `_meta/workspace.md` maps tiers to
-models. If you can hand a stage to another model, run it on that tier; if not, run it yourself.
+Each stage's `CONTEXT.md` names a tier (small, medium, large) on its `Model:` line. If you can
+hand a stage to another model, use the one `models:` in `_meta/workspace.md` maps that tier to,
+or else the closest your harness offers; if you can't, run the stage yourself.

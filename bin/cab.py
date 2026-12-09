@@ -479,7 +479,7 @@ def lint(root: Path) -> Report:
                 r.add("C5", "warn", contract, f"no `Model: <tier> - <why>` line under the title; the agent "
                                               f"running the pipeline can't tell which model this stage needs "
                                               f"({' | '.join(TIERS)})")
-            elif not PLACEHOLDER.search(t["raw"]):
+            elif "{" not in t["raw"]:  # template text is C3's finding, not this one
                 if t["tier"] not in TIERS:
                     r.add("C5", "error", contract, f"Model tier `{t['tier']}`; use one of {', '.join(TIERS)}, "
                                                    "and name concrete models in _meta/workspace.md `models:`")
