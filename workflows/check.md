@@ -26,8 +26,9 @@ The stage's `CONTEXT.md` names exactly one check under `## Check`. Do that check
   record a person's verdict they did not give.
 - **A script**: run the command the contract names, from the workspace root. Record `pass` or
   `fail --why` from its result, `--by "script <command>"`.
-- **A small model**: spawn a fresh subagent on a small model (Haiku) whose prompt is only the
-  check's text and the output files, asking for `pass` or `fail: <why>` on the first line.
+- **A small model**: spawn a fresh subagent on the model `_meta/workspace.md` maps to `small`
+  under `models:` (the smallest available, Haiku in Claude Code, when it maps none) whose prompt
+  is only the check's text and the output files, asking for `pass` or `fail: <why>` on the first line.
   Record what it returned, `--by "model <name>"`. Don't check it yourself: the author of
   the output is not its checker.
 

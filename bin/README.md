@@ -36,5 +36,6 @@ It reads workspace frontmatter with its own small subset: `key: value`, inline l
 | C1 | No file mentions the builder |
 | C2 | `_meta/workspace.md` exists and names a known form |
 | C3 | No `{placeholder}` is left (warning) |
+| C5 | A stage's `Model:` line names a tier (small, medium, large), not a model; a missing line, missing why, or tier absent from `models:` warns; `models:` keys are tiers |
 
 Files under a stage's `output/` are the run's product, so rules 1, 8 and C3 skip them.

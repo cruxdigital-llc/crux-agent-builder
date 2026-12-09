@@ -47,10 +47,12 @@ overwrites on macOS and Windows). Do not move anything until the person approves
 ## 6. Migrate
 
 `git mv` each file to its new home. Then run `cab adopt <form> <path> --name "<name>"`: it adds
-`_meta/workspace.md`, `_meta/decisions.md`, a `CLAUDE.md` pointer and the workspace's own
+`_meta/workspace.md`, `_meta/decisions.md`, a `README.md` if there is none, a `CLAUDE.md` pointer and the workspace's own
 `_tools/` (`links.py`, `index.py`, `verdict.py` and the license notice that must go with them),
 and touches nothing that already exists. Add `shelves:` to `_meta/workspace.md` by hand if the
-form has any. Then write `AGENTS.md` and a contract per working folder, as in the build
+form has any, and `models:` if the person has named the models the client runs. If the folder already had a `README.md`, adopt leaves it alone: add a short "Running it"
+section saying it is an agent and to open it in a harness that reads `AGENTS.md`. Then write
+`AGENTS.md` and a contract per working folder, as in the build
 workflow's step 5.
 Dedupe toward one home per fact, leaving a link where a copy was.
 

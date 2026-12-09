@@ -24,3 +24,8 @@
 ## The one rule
 
 Nothing moves to the next stage until the last one's check passes.
+
+## Which model runs a stage
+
+Each stage's `CONTEXT.md` names a tier on its `Model:` line; `_meta/workspace.md` maps tiers to
+models. If you can hand a stage to another model, run it on that tier; if not, run it yourself.

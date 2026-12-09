@@ -38,6 +38,10 @@ TEMPLATES = PLUGIN_ROOT / "templates"
 MARKER = Path("_meta") / "workspace.md"
 FORMS = ("pipeline", "record-library", "knowledge-bundle", "context-map", "system-map")
 DEFAULT_BUDGET = 8000
+# Model tiers a stage contract may name (Crux rule C5). Tiers, not model names: the workspace
+# runs on any vendor's models, and `models:` in _meta/workspace.md maps each tier to one.
+TIERS = ("small", "medium", "large")
+MODEL_LINE = re.compile(r"^\s*model:\s*(.*?)\s*$", re.I)
 SKIP_DIRS = {"node_modules", "_archive", "_templates", "raw", "__pycache__"}
 STAGE_RE = re.compile(r"^\d{2}_")
 STAGE_NAME_RE = re.compile(r"^\d{2}_[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -160,6 +164,20 @@ def sections(body: str) -> dict[str, list[str]]:
         elif current is not None:
             out[current].append(line)
     return out
+
+
+def stage_tier(body: str) -> dict | None:
+    """The `Model: <tier> - <why>` line from a contract's header (above its first `## `)."""
+    for line in lines_outside_fences(body):
+        h = HEADING.match(line)
+        if h and len(h.group(1)) == 2:
+            return None
+        m = MODEL_LINE.match(line)
+        if m:
+            val = m.group(1)
+            tier, why = (re.split(r"\s*[-—–:]\s+|\s*[—–]\s*", val, maxsplit=1) + [""])[:2]
+            return {"raw": val, "tier": tier.strip().strip("*`").lower(), "why": why.strip()}
+    return None
 
 
 # --------------------------------------------------------------------------- workspace model
@@ -409,6 +427,14 @@ def lint(root: Path) -> Report:
     elif meta.get("form") not in FORMS and meta.get("form") != "custom":
         r.add("C2", "error", root / MARKER, f"form: must be one of {', '.join(FORMS)} or custom")
 
+    mapping = meta.get("models")
+    if mapping is not None and not isinstance(mapping, dict):
+        r.add("C5", "error", root / MARKER, "models: maps tiers to models, one `  <tier>: <model>` line each")
+        mapping = None
+    for tier in (mapping or {}):
+        if tier not in TIERS:
+            r.add("C5", "error", root / MARKER, f"models: names tier `{tier}`; tiers are {', '.join(TIERS)}")
+
     root_context = root / "CONTEXT.md"
     base_text = (read(agents) if agents.is_file() else "") + (read(root_context) if root_context.is_file() else "")
 
@@ -448,6 +474,22 @@ def lint(root: Path) -> Report:
                 r.add("6", "error", contract, "the Check section is empty: every step ends at a check")
             if not (st / "output").is_dir():
                 r.add("4", "warn", st, "no output/ folder for this stage's product")
+            t = stage_tier(body)
+            if t is None:
+                r.add("C5", "warn", contract, f"no `Model: <tier> - <why>` line under the title; the agent "
+                                              f"running the pipeline can't tell which model this stage needs "
+                                              f"({' | '.join(TIERS)})")
+            elif not PLACEHOLDER.search(t["raw"]):
+                if t["tier"] not in TIERS:
+                    r.add("C5", "error", contract, f"Model tier `{t['tier']}`; use one of {', '.join(TIERS)}, "
+                                                   "and name concrete models in _meta/workspace.md `models:`")
+                else:
+                    if not t["why"]:
+                        r.add("C5", "warn", contract, "Model line gives no why: say what in the work sets the "
+                                                      "tier, so whoever runs it can tell when a run is atypical")
+                    if mapping and t["tier"] not in mapping:
+                        r.add("C5", "warn", contract, f"tier `{t['tier']}` has no model in _meta/workspace.md "
+                                                      "`models:`")
 
             inputs = parse_inputs(contract, root, body)
             loaded = estimate_tokens(base_text + text)
@@ -652,7 +694,8 @@ def _marker(name: str, form: str, shelves: dict | None = None) -> str:
         lines += [f"  {k}: {v}" for k, v in shelves.items()]
     lines += ["---", "", f"# {name} - what this workspace is", "",
               "The form, the per-step token budget, and each shelf with the template its records copy.",
-              "Change these here and nowhere else.", ""]
+              "An optional `models:` map names the model each stage tier (small, medium, large) runs on;",
+              "a stage names its tier on its `Model:` line. Change these here and nowhere else.", ""]
     return "\n".join(lines)
 
 
@@ -816,6 +859,7 @@ Do NOT load: other records.
     else:
         raise SystemExit(f"unknown form {form!r}; one of {', '.join(FORMS)}")
 
+    w("README.md", _tpl("readme.md").replace("{Workspace name}", name))
     w(MARKER.as_posix(), _marker(name, form, shelves))
     return written
 
@@ -849,6 +893,9 @@ def adopt(root: Path, form: str, name: str) -> list[Path]:
         _write(root / "_meta" / "decisions.md", DECISIONS.replace("{date}", today).replace("{form}", form)
                .replace("{why}", "{the repeating unit, in the owner's words}"))
         written.append(root / "_meta" / "decisions.md")
+    if not (root / "README.md").exists():  # an existing README is the owner's; the restructure adds a section
+        _write(root / "README.md", _tpl("readme.md").replace("{Workspace name}", name))
+        written.append(root / "README.md")
     if not (root / "CLAUDE.md").exists():
         _write(root / "CLAUDE.md", "@AGENTS.md\n")
         written.append(root / "CLAUDE.md")

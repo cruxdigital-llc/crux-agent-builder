@@ -168,6 +168,73 @@ class TestLint(Base):
         self.assertIn("C2", rules(cab.lint(self.ws), "warn"))
 
 
+class TestModelTiers(Base):
+    """Crux rule C5: each stage names a model tier; _meta/workspace.md may map tiers to models."""
+
+    def set_model(self, stage, line):
+        c = stage / "CONTEXT.md"
+        text = c.read_text()
+        old = next(ln for ln in text.splitlines() if ln.startswith("Model:"))
+        c.write_text(text.replace(old, line) if line is not None else text.replace(old + "\n", ""))
+
+    def c5(self, level):
+        return [i for i in cab.lint(self.ws).items if i["rule"] == "C5" and i["level"] == level]
+
+    def test_scaffold_leaves_the_tier_to_fill(self):
+        self.assertIn("Model: {small|medium|large}", (self.s1 / "CONTEXT.md").read_text())
+        self.assertEqual(self.c5("error"), [])
+        self.assertEqual(self.c5("warn"), [])
+
+    def test_filled_tier_with_why_is_clean(self):
+        self.set_model(self.s1, "Model: small - extraction to a fixed schema; a script checks it")
+        self.assertEqual([i for i in cab.lint(self.ws).items if i["rule"] == "C5"], [])
+        self.assertEqual(cab.stage_tier((self.s1 / "CONTEXT.md").read_text())["tier"], "small")
+
+    def test_missing_line_warns(self):
+        self.set_model(self.s1, None)
+        self.assertTrue(self.c5("warn"))
+        self.assertEqual(self.c5("error"), [])
+
+    def test_model_name_instead_of_tier_fails(self):
+        self.set_model(self.s1, "Model: claude-opus-5-5 - needs judgment")
+        self.assertTrue(self.c5("error"))
+
+    def test_tier_without_why_warns(self):
+        self.set_model(self.s1, "Model: large")
+        self.assertTrue(self.c5("warn"))
+
+    def test_mapping(self):
+        marker = self.ws / "_meta" / "workspace.md"
+        text = marker.read_text()
+        marker.write_text(text.replace("token-budget: 8000\n", "token-budget: 8000\nmodels:\n  small: m-small\n  medium: m-mid\n", 1))
+        self.assertEqual(cab.load_meta(self.ws)["models"], {"small": "m-small", "medium": "m-mid"})
+        self.set_model(self.s1, "Model: large - plans the run")
+        self.assertTrue(self.c5("warn"))  # large has no model in the map
+        marker.write_text(marker.read_text().replace("  medium: m-mid", "  huge: m-mid"))
+        self.assertTrue(self.c5("error"))  # not a tier
+
+
+class TestReadme(Base):
+    def test_every_scaffold_has_a_readme_pointing_at_agents_md(self):
+        for form in cab.FORMS:
+            dest = self.tmp / f"r-{form}"
+            cab.scaffold(form, dest, "Thing", [], False)
+            text = (dest / "README.md").read_text()
+            self.assertTrue(text.startswith("# Thing\n"), form)
+            self.assertIn("(AGENTS.md)", text)
+
+    def test_adopt_keeps_an_existing_readme(self):
+        folder = self.tmp / "old"
+        folder.mkdir()
+        (folder / "README.md").write_text("# mine\n")
+        cab.adopt(folder, "custom", "Old")
+        self.assertEqual((folder / "README.md").read_text(), "# mine\n")
+        fresh = self.tmp / "fresh"
+        fresh.mkdir()
+        cab.adopt(fresh, "custom", "Fresh")
+        self.assertTrue((fresh / "README.md").read_text().startswith("# Fresh"))
+
+
 class TestWorkspaceVerdictScript(Base):
     """The workspace's own _tools/verdict.py must write exactly what cab and the gate read."""
 

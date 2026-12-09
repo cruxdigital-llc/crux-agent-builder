@@ -54,6 +54,7 @@ A pipeline, the most common form:
 
 ```
 weekly-status/
+├── README.md                  # for a person: this is an agent, open it in your harness
 ├── AGENTS.md                  # where am I, where do I go: routing only, under 60 lines
 ├── CLAUDE.md                  # one line: @AGENTS.md
 ├── CONTEXT.md                 # the pipeline in one screen
@@ -100,13 +101,16 @@ and you can too. See [bin/README.md](bin/README.md).
 
 ## Rules
 
-ICM's ten invariants are in [references/icm/method.md](references/icm/method.md). Crux adds four,
+ICM's ten invariants are in [references/icm/method.md](references/icm/method.md). Crux adds five,
 in [references/crux.md](references/crux.md):
 
 - **C1.** The workspace never depends on the builder.
 - **C2.** The workspace declares itself in `_meta/workspace.md`.
 - **C3.** No template text ships.
 - **C4.** Every check leaves its verdict on disk, a person's included.
+- **C5.** Every stage names the model tier it needs (`Model: small|medium|large - <why>`);
+  `_meta/workspace.md` can map each tier to a concrete model, so the running agent hands
+  cheap stages to cheap models.
 
 Lint can't judge "one home per fact", "exactly one check", or whether a person really made a
 check they're recorded as making. The walk test and the person doing the hand-over cover those.

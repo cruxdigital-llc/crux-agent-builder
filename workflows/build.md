@@ -63,9 +63,16 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/icm/core.md` (contract format, layers, na
 every `{placeholder}` the scaffold left:
 
 - `AGENTS.md`: identity and routing only, under 60 lines.
+- `README.md`: for a person who finds the folder. Fill its one sentence; it points at
+  `AGENTS.md` and never repeats the routing.
 - Root `CONTEXT.md`: the flow in one screen.
-- One `CONTEXT.md` per working folder: Inputs as exact backticked paths split working and
-  reference, a `Do NOT load:` line, short numbered Process, Outputs, and exactly one Check.
+- One `CONTEXT.md` per working folder: a `Model: <tier> - <why>` line under the title, Inputs
+  as exact backticked paths split working and reference, a `Do NOT load:` line, short numbered
+  Process, Outputs, and exactly one Check. Pick the tier per Crux rule C5: the smallest that
+  does the work well, given how strong the check is.
+- `_meta/workspace.md`: add `models:` (one `  <tier>: <model>` line per tier the stages use)
+  only when the person has named the models the client runs. Don't fill it with your own
+  defaults; the tiers alone still steer the running agent.
 - Every Check says who or what checks and records the verdict with the workspace's own
   `python _tools/verdict.py <stage> pass|fail [--why ...] --by <who>`, which writes
   `output/check.md`. A person's check records it too (Crux rule C4). Don't write another

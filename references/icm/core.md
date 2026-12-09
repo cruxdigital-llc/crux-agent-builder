@@ -28,6 +28,8 @@ Every working folder carries a `CONTEXT.md` shaped like this (copy from `assets/
 
 One job: write the script from the research output.
 
+Model: medium - drafting inside a fixed structure and voice; a person checks it before anything ships.
+
 ## Inputs
 - Working (this run): `../01_research/output/research.md`
 - Reference (every run): `../../_shared/voice.md`
@@ -47,7 +49,7 @@ Do NOT load: other stages' references, earlier runs, the whole `_shared/` folder
 A person reads the draft aloud and confirms the argument order survived from research. Edit in place; the next stage reads whatever is here.
 ```
 
-Rules: inputs are exact backticked paths, split working vs reference. The process is numbered and short; constraints live in L3 files, not restated here, and a step that is code names its command. Commands run from the workspace root and say `python`; use `python3` or `py` where that is the name. Exactly one check, stated as something a person, a script or a small model does, never a vague "review". A check that isn't a person writes `check.md` beside the output, first line `pass` or `fail: <why>`.
+Rules: the `Model:` line names the smallest tier that does the stage's work well (`small` follows a fixed schema or template and is caught by a script check; `medium` drafts or synthesizes inside clear references; `large` judges ambiguous input, plans, or decides things later stages amplify), with the reason; concrete model names live once, in `_meta/workspace.md` `models:`. The tier is for the stage's work; a model check names its own performer under `## Check`. Inputs are exact backticked paths, split working vs reference. The process is numbered and short; constraints live in L3 files, not restated here, and a step that is code names its command. Commands run from the workspace root and say `python`; use `python3` or `py` where that is the name. Exactly one check, stated as something a person, a script or a small model does, never a vague "review". A check that isn't a person writes `check.md` beside the output, first line `pass` or `fail: <why>`.
 
 ## Naming
 
